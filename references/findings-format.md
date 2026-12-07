@@ -4,7 +4,7 @@ Every reviewer (lens agent) and the merger use this file. It is the contract bet
 
 ## Rules every finding must meet
 
-1. **Cite APOSD.** Name the concept and chapter (e.g. "Pass-through method, ch. 7") and, if it matches, the red flag from the list in `principles.md` §20. A finding that can only be justified by Clean Code or by general taste is not a finding — drop it.
+1. **Cite APOSD.** Name the concept and chapter (e.g. "Pass-through method, ch. 7") and, if it matches, the red flag from the list in `principles/20-the-red-flags-list.md`. A finding that can only be justified by Clean Code or by general taste is not a finding — drop it.
 2. **Point to exact location**: `path:line` or `path:start-end`, taken from the line numbers the Read tool or `grep -n` shows — never counted by eye. Wrong line numbers send the user to the wrong code. For specs: section heading.
 3. **Say what complexity it causes**: change amplification, cognitive load, or unknown unknowns, and through dependency or obscurity (ch. 2). One sentence.
 4. **Give a fix that itself complies with APOSD.** Never "split into smaller functions" for length, never "remove the comment". If two quite different fixes are reasonable, give both as options.

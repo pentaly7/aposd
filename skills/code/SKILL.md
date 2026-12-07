@@ -11,7 +11,7 @@ Plugin root: two directories above this skill's base directory (`<base>/../..`).
 
 ## 0. Before anything
 
-1. Read `<root>/references/principles.md` once per session if it is not already in context. It is the only authority; Clean-Code-only rules are not.
+1. Read `<root>/references/writing-rules.md`, `<root>/references/principles/19-the-design-principles-list.md` and `<root>/references/principles/21-where-aposd-rejects-clean-code.md` once per session if they are not already in context. APOSD is the only authority; Clean-Code-only rules are not. Open other files in `<root>/references/principles/` (index: `principles.md`) only when a decision needs the detail.
 2. Read `.aposd/decisions.md` if it exists. Recorded decisions are binding.
 3. Run `python3 <root>/scripts/aposd_state.py debt-list` and note open debt in files you expect to touch.
 
@@ -24,11 +24,15 @@ Pick exactly one path and tell the user which one in one line, with the reason.
 | User typed `/aposd:hotfix` | Not this skill — the hotfix skill handles it. Never choose hotfix yourself. |
 | User asks only for a review/audit/critique of existing code, no change | **Review only** → `review` in **baseline** mode on the files or package named → show the findings ranked, with what to fix first → ask whether to fix now (becomes a short-plan or full task) or log as debt. Do not change code or write debt/decisions before the user answers. |
 | Whole task changes **fewer than 5 lines** (count per task, not per edit) **and** touches no exported Go identifier, no public/protected Java member, no new type/package/class | **Lite** → follow the `lite` skill. |
-| Bug fix or small change in existing code, 5+ lines or any API change | **Short plan** → `draft` (short form) → user approves → `implement` → `review` → `resolve`. |
-| New feature, new module/package/class, new or changed public interface | **Full** → [`brainstorm` if the idea is still vague] → `draft` (full spec, design it twice) → `review` in spec mode → `resolve` → user approves → `implement` → `review` → `resolve`. |
+| Bug fix or small change in existing code, 5+ lines or any API change | **Short plan** → `draft` (short form, on the session model) → user approves → `implement` → `review` → `resolve`. |
+| New feature, new module/package/class, new or changed public interface | **Full** → [`brainstorm` if the idea is still vague] → `draft` (full spec, design it twice) → `review` in spec mode → `resolve` → user approves → `implement` → `review` → `resolve`. Design runs on Opus only when the user types the command, so **hand over** instead of drafting yourself: tell the user to type `/aposd:draft` (or `/aposd:brainstorm` first if the idea is vague), and stop. If the user says to go ahead on the current model, draft yourself. |
 | Refactor with no behaviour change | Short plan if within one module; full if it changes a public interface or moves responsibilities between modules. |
 
 If a lite task grows past the limit while you work, stop, say so, and switch to the short-plan path. The Stop hook enforces the review anyway; switching early is cheaper than being caught.
+
+## Models
+
+The plugin is built for a **Sonnet main session** (`/model sonnet`, `/effort high`); this skill, implement, resolve and lite run on it. Opus is spent only where judgment pays: `/aposd:draft` and `/aposd:brainstorm` switch to Opus for the turn when the user types them, and the depth, hiding, confirmer and challenger agents run on Opus by their own settings. Don't pass a `model` parameter when spawning plugin agents unless a skill says to.
 
 ## 2. Run the path
 

@@ -15,7 +15,7 @@ Keep code that Claude generates or changes — in a new Go/Java app and a legacy
 | 3 | Judgment calls | Tell the user and give options. Never pick silently. |
 | 4 | Legacy code | Improve a little around the code being touched (not leave-alone, not whole-module). |
 | 5 | Small changes | A task that changes fewer than 5 lines and no exported/public API skips review. Counted per task, not per edit. Any exported/public API change is always reviewed. |
-| 6 | Source of truth | 2nd edition, from Claude's knowledge, written down once in `references/principles.md` and checked by the owner against the book. |
+| 6 | Source of truth | 2nd edition, from Claude's knowledge, written down once in `references/principles/` (one file per topic; index in `references/principles.md`) and checked by the owner against the book. |
 | 7 | Evals | Invented Go/Java examples, one APOSD concept each, plus negative cases that must pass. |
 | 8 | Stack | Go and Java. Single developer. Claude Code only. |
 | 9 | Idiom vs APOSD clashes | Asked once, saved to `.aposd/decisions.md`, not asked again. |
@@ -32,12 +32,27 @@ Keep code that Claude generates or changes — in a new Go/Java app and a legacy
 | 20 | Design it twice | Always for a new module or public interface; user picks. |
 | 21 | Skills | brainstorm, draft, implement, review, resolve, lite, bootstrap, drift-report, hotfix, plus `code` as the entry point. |
 
+## Model routing and cost (2026-12-07, Pro plan)
+
+| # | Topic | Decision |
+|---|-------|----------|
+| 22 | Main session | Sonnet, high effort. Opus is spent only where judgment pays. |
+| 23 | Design turns | `/aposd:draft` and `/aposd:brainstorm` run on Opus (skill `model: opus`), which applies only to turns the user types; the full spec is written in two Opus turns (alternatives → choice; chosen design → approval). |
+| 24 | Reviewers | Depth and hiding on Opus (medium); errors, comments, obviousness and merger on Sonnet (medium); challenger Opus (high). |
+| 25 | Sonnet finds, Opus confirms | Critical/High findings raised only by Sonnet lenses get a second opinion from `findings-confirmer` (Opus) before they block. Scan-backed missing-comment findings skip it. |
+| 26 | Re-review scope | Replaces decision 10's "full round": after Critical/High fixes, re-review the fix diff only, with the lenses that raised findings plus obviousness. Cheap-fix re-checks on Sonnet, low effort. |
+| 27 | Mechanical checks | `scripts/aposd_scan.py` lists touched declarations, missing interface comments and API changes, so no model spends tokens on them. |
+| 28 | Reference slicing | `references/principles/` has one file per topic; each reviewer reads only its own. |
+| 29 | Bootstrap and drift | Mapping and drift checks on Sonnet; bootstrap assesses one module at a time and asks before the next. |
+
 ## Choices made while building (not discussed; change if wrong)
 
 - Short bug-fix plans are approved by the user directly; only full specs get a goldfish spec review. The code review still runs for both.
 - A finding that comes back unchanged after 3 fix rounds is treated as a judgment call and put to the user, so the loop cannot run forever.
 - If Claude stops with unreviewed changes twice in a row, the Stop hook lets it stop but writes an "unreviewed change" debt entry, rather than trapping the session.
 - Hooks are Python 3 scripts.
+- The interface-comment rule exempts test code by default (`comment_rule_tests: false` in `.aposd/config.json`); set it to true to include tests.
+- The full spec used to pause after every section; it now pauses twice (after the alternatives, and for approval), because each pause costs a turn and only typed `/aposd:draft` turns run on Opus.
 
 ## How the pieces fit
 

@@ -1,6 +1,6 @@
 {
   "name": "aposd",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Keeps generated Go and Java code to A Philosophy of Software Design (2nd ed.): spec first, design it twice, fresh per-lens reviewers, a review gate, a debt ledger and recorded project decisions. Workflow modelled on the elephant/goldfish idea; no files from that project are reused.",
   "keywords": [
     "aposd",

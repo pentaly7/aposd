@@ -14,7 +14,7 @@ Plugin root: `<base>/../..`. Follow `<root>/references/writing-rules.md` through
 
 ## Steps
 
-0. **Note the starting point** for the review diff: with git, `git rev-parse HEAD` (and whether the tree was already dirty). Keep the SHA for `aposd:review`.
+0. **Snapshot the starting point**: `python3 <root>/scripts/aposd_state.py task-start`. The review diffs against this snapshot, so it sees exactly this task's changes, committed or not.
 1. **Legacy safety net first.** For every existing function whose behaviour you will change or refactor: find the test that covers it. If none, write a characterization test for the current behaviour and run it green. For a bug: write the test that fails because of the bug and run it red. Use the project's test runner (`go test ./...`, `mvn -q test`, `gradle test`) — run only the relevant packages if the suite is slow.
 2. **Interfaces first.** Create/modify types and function signatures with their full interface comments exactly as the spec says, before bodies. If reality forces a different interface than the spec, stop and tell the user — the spec must be updated and re-approved, not silently diverged from.
 3. **Bodies.** Implement behind the interfaces. Keep depth: no pass-through helpers, no splitting for length, no new error returns the spec didn't decide.

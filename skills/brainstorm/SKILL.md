@@ -1,6 +1,8 @@
 ---
 name: brainstorm
-description: Explore and stress-test a new feature or module idea under APOSD before any spec is written — clarify the problem, find what must be hidden, surface unknown unknowns, and have a fresh goldfish challenger attack the idea; ends with a concept brief in docs/designs/concepts/. Use when the user has a vague idea ("I want to add…", "thinking about…", "how should we structure…") for Go/Java code, or when aposd:code finds the requirements too unclear to draft.
+description: Explore and stress-test a new feature or module idea under APOSD before any spec is written — clarify the problem, find what must be hidden, surface unknown unknowns, and have a fresh goldfish challenger attack the idea; ends with a concept brief in docs/designs/concepts/. Runs on Opus when typed as /aposd:brainstorm. Use when the user has a vague idea ("I want to add…", "thinking about…", "how should we structure…") for Go/Java code, or when aposd:code finds the requirements too unclear to draft.
+model: opus
+effort: high
 ---
 
 # aposd:brainstorm — concept brief
@@ -8,6 +10,8 @@ description: Explore and stress-test a new feature or module idea under APOSD be
 Plugin root: `<base>/../..`.
 
 Goal: agree a direction cheaply, before the spec. Output: `docs/designs/concepts/<slug>.md`.
+
+**Model.** Typed as `/aposd:brainstorm`, this runs on Opus for that turn only. Do steps 1–5 in as few turns as you can; when you need the user's answers, end with "Reply with `/aposd:brainstorm <your answers>` to continue on Opus." A run that starts with arguments while a brief with `Status: Draft` exists is a continuation.
 
 ## Steps
 

@@ -1,6 +1,6 @@
 # Writing rules for the elephant (code generation)
 
-What Claude does while writing or changing Go/Java code under this plugin. These rules turn `principles.md` into habits at the keyboard. Reviewers check the same things afterwards, so following them now saves a fix round later.
+What Claude does while writing or changing Go/Java code under this plugin. These rules turn the files in `principles/` into habits at the keyboard. Reviewers check the same things afterwards, so following them now saves a fix round later.
 
 ## Before writing a module or function
 
@@ -20,7 +20,7 @@ What Claude does while writing or changing Go/Java code under this plugin. These
 - **Implementation comments** for non-obvious blocks: say *what* at a higher level and *why*; never narrate the code (ch. 13).
 - **Named types over generic containers**; no `map[string]interface{}`/`Pair<A,B>` crossing a module boundary (ch. 18).
 - **Consistency**: follow the conventions already in the file/package and every decision in `.aposd/decisions.md` (ch. 17).
-- **Never apply a Clean-Code-only rule** (see `principles.md` §21).
+- **Never apply a Clean-Code-only rule** (see `principles/21-where-aposd-rejects-clean-code.md`).
 
 ## Touching existing (legacy) code
 

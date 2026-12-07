@@ -1,11 +1,13 @@
 ---
 name: draft
-description: Write the APOSD design spec (or a short plan for a legacy bug fix) before any Go/Java code is written — design it twice with the user choosing, interface comments written first, what each module hides, error strategy; saved to docs/designs/ and approved by the user. Use after aposd:code triage picks the short-plan or full path, after a brainstorm, or whenever the user asks for a design doc, spec, plan or "design this first".
+description: Write the APOSD design spec (or a short plan for a legacy bug fix) before any Go/Java code is written — design it twice with the user choosing, interface comments written first, what each module hides, error strategy; saved to docs/designs/ and approved by the user. Runs on Opus when typed as /aposd:draft. Use after aposd:code triage picks the short-plan or full path, after a brainstorm, or whenever the user asks for a design doc, spec, plan or "design this first".
+model: opus
+effort: high
 ---
 
 # aposd:draft — spec before code
 
-Plugin root: `<base>/../..`. Read `<root>/references/principles.md`, `<root>/references/go-java.md` and `.aposd/decisions.md` first.
+Plugin root: `<base>/../..`. Read `<root>/references/writing-rules.md`, `<root>/references/principles/10-design-it-twice.md`, `<root>/references/go-java.md` and `.aposd/decisions.md` first.
 
 Two forms. Pick by the triage result from `aposd:code`.
 
@@ -32,7 +34,14 @@ Show it to the user and wait for approval. Short plans skip the goldfish spec re
 
 ## Full spec (new feature / module / public interface)
 
-Write `docs/designs/<slug>.md` section by section. **Pause after each section** and let the user react before writing the next — fixing a direction early is cheap.
+**Model.** Typed as `/aposd:draft`, this skill runs on Opus — but only for that turn. A plain reply from the user runs on the session model (normally Sonnet). So the spec is written in **two Opus turns**, each ending at a pause:
+
+- **Turn A** — sections 1 and 2, then ask the user to pick a design.
+- **Turn B** — sections 3 to 6 for the chosen design, then the spec review and the approval question.
+
+At each pause, end with: "Reply with `/aposd:draft <your answer>` to continue on Opus." When the skill starts with arguments and `docs/designs/<slug>.md` exists with `Status: Draft`, it is a continuation: read the spec, treat the arguments as the user's answer, and carry on from the next section. If the user replies without the command, continue on the session model rather than stalling.
+
+Write `docs/designs/<slug>.md`:
 
 1. **Problem and what matters** — the problem, constraints, out of scope, the few things that matter most (ch. 21). Reference the concept brief if one exists.
 2. **Design it twice** (ch. 11) — for each new module and each new or changed public interface, sketch **at least two radically different** designs (not variations of one idea). For each: the interface as the common caller would see it (signatures + interface comments), what it hides, how errors work, rough implementation size. Compare in APOSD terms in a small table: interface simplicity, depth, information hidden, generality, errors callers must handle, fit with existing layers. Give your recommendation and why — then **ask the user to pick** (or combine). Never pick for them.

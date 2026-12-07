@@ -15,8 +15,13 @@ Hook commands read Claude Code's hook JSON on stdin:
                  or any API change, have not been reviewed.
 
 Skill commands (run from the repository root):
-  status, mark-reviewed, defer, hotfix-start, hotfix-end,
+  status, task-start, mark-reviewed, diff, defer, hotfix-start, hotfix-end,
   debt-add, debt-list, debt-close, decision-add, decision-list
+
+task-start and mark-reviewed record a git tree snapshot of the whole working
+tree (tracked and untracked, minus .aposd/) without touching the user's index,
+so `diff --since task|review` can show exactly what changed in this task or
+since the last review round, whether or not anything was committed.
 
 Hooks never fail the user's session: on any internal error they print a short
 message to stderr and exit 0.
@@ -28,7 +33,9 @@ import difflib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
@@ -109,6 +116,31 @@ class Project:
             ignore.write_text("*\n")
         self.state_path.write_text(json.dumps(state, indent=2))
 
+    def snapshot(self):
+        """Git tree id of the current working tree (untracked files included,
+        .gitignore respected, .aposd/ excluded), or None outside a git repo.
+        Uses a throwaway index so the user's staging area is never touched."""
+        if not (self.root / ".git").exists():
+            return None
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "GIT_INDEX_FILE": str(Path(tmp) / "index")}
+            run = lambda *a: subprocess.run(["git", *a], cwd=self.root, env=env,
+                                            capture_output=True, text=True)
+            run("read-tree", "--empty")
+            if run("add", "-A", "--", ".", ":(exclude).aposd").returncode != 0:
+                return None
+            out = run("write-tree")
+            return out.stdout.strip() if out.returncode == 0 else None
+
+    def diff_since(self, base, names_only=False):
+        """Unified diff (or changed paths) from tree/commit `base` to now."""
+        now = self.snapshot()
+        if not base or not now:
+            return None
+        args = ["git", "diff", "--name-only" if names_only else "--no-color", base, now]
+        out = subprocess.run(args, cwd=self.root, capture_output=True, text=True)
+        return out.stdout if out.returncode == 0 else None
+
     def needs_review(self, state):
         return state["changed_lines"] >= int(self.config["small_change_lines"]) or state["api_changed"]
 
@@ -135,6 +167,8 @@ def _empty_state():
         "session_id": None,
         "nudged": [],
         "last_review": None,
+        "task_base": None,
+        "review_tree": None,
     }
 
 
@@ -393,7 +427,8 @@ def hook_stop_gate(event):
                         f"{n} changed line(s) not reviewed")
                for f, n in state["files"].items()] or [
                add_debt(project, "", "High", "auto", "Review skipped (aposd gate)", "API change not reviewed")]
-        project.save_state({**_empty_state(), "session_id": state["session_id"], "nudged": state["nudged"]})
+        project.save_state({**_empty_state(), "session_id": state["session_id"], "nudged": state["nudged"],
+                            "task_base": state["task_base"], "review_tree": project.snapshot()})
         _emit({"systemMessage": f"aposd: changes were not reviewed; logged as debt {', '.join(ids)}."})
         return
     api = ""
@@ -428,8 +463,34 @@ def cmd_status(project, _):
 def cmd_mark_reviewed(project, _):
     s = project.load_state()
     project.save_state({**_empty_state(), "session_id": s["session_id"], "nudged": s["nudged"],
-                        "hotfix": s["hotfix"], "last_review": _now()})
+                        "hotfix": s["hotfix"], "last_review": _now(), "task_base": s["task_base"],
+                        "review_tree": project.snapshot()})
     print("review recorded; change counter reset")
+
+
+def cmd_task_start(project, _):
+    s = project.load_state()
+    s["task_base"] = project.snapshot()
+    s["review_tree"] = None
+    project.save_state(s)
+    print(s["task_base"] or "not a git repository: review the changed files directly")
+
+
+def cmd_diff(project, a):
+    s = project.load_state()
+    base = s["task_base"] if a.since == "task" else s["review_tree"]
+    if not base:
+        sys.exit(f"no {a.since} snapshot recorded" + (" (run task-start first)" if a.since == "task" else
+                 " (no review round yet: use --since task)"))
+    out = project.diff_since(base, names_only=a.names)
+    if out is None:
+        sys.exit("git diff failed")
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(out)
+        print(f"wrote {a.out} ({len(out.splitlines())} lines)")
+    else:
+        sys.stdout.write(out)
 
 
 def _set_flag(name, value, message):
@@ -482,6 +543,11 @@ def main(argv=None):
         sub.add_parser(hook)
     sub.add_parser("status")
     sub.add_parser("mark-reviewed")
+    sub.add_parser("task-start")
+    p = sub.add_parser("diff")
+    p.add_argument("--since", choices=["task", "review"], required=True)
+    p.add_argument("--names", action="store_true", help="changed paths only")
+    p.add_argument("--out", help="write to this file instead of stdout")
     sub.add_parser("defer")
     sub.add_parser("hotfix-start")
     sub.add_parser("hotfix-end")
@@ -517,6 +583,8 @@ def main(argv=None):
     commands = {
         "status": cmd_status,
         "mark-reviewed": cmd_mark_reviewed,
+        "task-start": cmd_task_start,
+        "diff": cmd_diff,
         "defer": _set_flag("defer", True, "stop allowed until the next edit"),
         "hotfix-start": _set_flag("hotfix", True, "hotfix open: review gate paused"),
         "hotfix-end": _set_flag("hotfix", False, "hotfix closed: review gate active"),
