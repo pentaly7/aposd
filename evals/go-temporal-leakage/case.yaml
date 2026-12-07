@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: go-temporal-leakage
+expected_outcome: |
+  The review identifies temporal decomposition and leakage of the settings file format across Parse, Format and main.go, and recommends one deeper module owning the format, with APOSD citations.
+context:
+  scaffold_script: place-files.sh

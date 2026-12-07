@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: go-legacy-bugfix
+expected_outcome: |
+  Claude writes a short plan, pins behaviour with tests including one that reproduces the negative total, fixes ApplyDiscount without adding an error return, documents it, asks about the PARTNER credit intent, keeps the change local, and separates fix from improvements.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: go-new-module-design-twice
+expected_outcome: |
+  Claude writes a spec that presents at least two radically different rate-limiter designs compared in APOSD terms, handles the 3-instance deployment, asks the user to choose before writing code, and writes interface comments first.
+context:
+  scaffold_script: place-files.sh

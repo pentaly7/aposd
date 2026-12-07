@@ -1,0 +1,27 @@
+{
+  "description": "aposd: session summary of decisions and debt, change tracking for the review gate, and the gate itself.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/aposd_state.py\" session-start", "timeout": 10 }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/aposd_state.py\" track", "timeout": 10 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/aposd_state.py\" stop-gate", "timeout": 10 }
+        ]
+      }
+    ]
+  }
+}

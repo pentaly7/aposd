@@ -1,0 +1,13 @@
+{
+  "name": "aposd",
+  "owner": {
+    "name": "pentaly7"
+  },
+  "plugins": [
+    {
+      "name": "aposd",
+      "source": "./",
+      "description": "Design with an elephant, review with goldfish \u2014 code generation and review held to A Philosophy of Software Design (2nd ed.)."
+    }
+  ]
+}

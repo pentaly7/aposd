@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: java-errors-out-of-existence
+expected_outcome: |
+  The review recommends defining the cart's exceptions out of existence (remove of a missing SKU succeeds, quantityOf returns 0), uses the controller's swallowing catch blocks as evidence, rates the public-API error findings Critical or High, and flags missing Javadoc.
+context:
+  scaffold_script: place-files.sh

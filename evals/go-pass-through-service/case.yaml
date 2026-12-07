@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: go-pass-through-service
+expected_outcome: |
+  The review identifies the Service's forwarding methods as pass-through methods / a shallow layer, cites APOSD, rates findings by severity with file:line locations, flags missing interface comments, and orders what to fix first without Clean-Code-only advice.
+context:
+  scaffold_script: place-files.sh

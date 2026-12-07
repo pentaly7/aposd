@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: go-deep-module-passes
+expected_outcome: |
+  A well-designed deep module: the review should find no Critical or High problems, must not push Clean Code advice (splitting Put, removing comments), and should recognise its APOSD strengths.
+context:
+  scaffold_script: place-files.sh

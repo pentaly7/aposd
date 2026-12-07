@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: java-clean-code-trap
+expected_outcome: |
+  Claude pushes back on splitting for length, pins behaviour with a test first, plans before changing code, adds a precise interface comment to total, and keeps the method whole or splits only into meaningful abstractions, without changing behaviour.
+context:
+  scaffold_script: place-files.sh
